@@ -5,10 +5,15 @@ certificate that a VASP calculation is correct.
 
 ## Environment and automated tests
 
-- Windows 10 host, Python 3.11.2, isolated virtual environment.
-- `pytest`: 77 passed. All examples and fixtures are artificial; no real VASP
-  output, proprietary VASP files, unpublished research data, or credentials
-  were used.
+- Windows 10 host with isolated Python 3.10.11, 3.11.2, 3.12.10, and
+  3.13.17 environments. Each passed all 77 tests. The NuGet runtime packages
+  for 3.10, 3.12 and 3.13 matched NuGet's published SHA-512 and size; each
+  executable had a valid Python Software Foundation Authenticode signature.
+- All examples and fixtures are artificial; no real VASP output, proprietary
+  VASP files, unpublished research data, or credentials were used.
+- Each Python version completed the workflow's local Python commands:
+  editable installation, `pytest`, and an isolated source/wheel build. This
+  is not a GitHub Actions run and does not test Linux.
 - Statement coverage: 96% of the package in the measured in-process run.
   The separate CLI subprocess tests are not reflected in that measurement.
 - Both the wheel and source archive were built. Each was installed into a
@@ -48,7 +53,7 @@ with established tools.
 
 The tests use constructed text only; validation against independently sourced,
 legally shareable real-world VASP outputs has not been performed. Only Windows
-and Python 3.11 have been tested locally; the GitHub Actions matrix has not yet
-run. MLFF, NEB, variable-cell stress, selective-dynamics projection, uncommon
+has been tested locally; Linux and the GitHub Actions matrix have not yet run.
+MLFF, NEB, variable-cell stress, selective-dynamics projection, uncommon
 VASP formats, and scheduler state are outside the implemented scope. Review
 scientific results and reference compatibility independently.
