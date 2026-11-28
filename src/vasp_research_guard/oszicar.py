@@ -6,14 +6,20 @@ import math
 import re
 
 ELECTRONIC = re.compile(r"^\s*(DAV|RMM(?:-DIIS)?|CG|DMP|DIIS)\s*:\s*(.*)$", re.I)
-UNKNOWN_ELECTRONIC = re.compile(r"^\s*([A-Za-z][A-Za-z0-9_-]{1,15})\s*:\s*(?:\d+\s|$)")
+UNKNOWN_ELECTRONIC = re.compile(r"^\s*([A-Za-z][A-Za-z0-9_-]*)\s*:")
 IONIC = re.compile(r"^\s*\d+\s+.*?\bF\s*=", re.I)
 SUMMARY_F = re.compile(r"\bF\s*=\s*(\S+)", re.I)
 SUMMARY_E0 = re.compile(r"\bE0\s*=\s*(\S+)", re.I)
 SUMMARY_DE = re.compile(r"\bd\s*E\s*=\s*(\S*)", re.I)
 
 
+NUMBER = re.compile(r"[+\-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[EeDd][+\-]?[0-9]+)?")
+
+
 def number(value: str) -> float:
+    # Python's float() accepts tokens such as 1_0; VASP numeric output does not.
+    if not NUMBER.fullmatch(value):
+        raise ValueError("invalid numeric token")
     result = float(value.replace("D", "E").replace("d", "e"))
     if not math.isfinite(result):
         raise ValueError("non-finite value")

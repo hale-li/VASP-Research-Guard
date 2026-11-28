@@ -270,3 +270,43 @@ def test_cli_rejects_missing_directory(tmp_path):
     with pytest.raises(SystemExit) as caught:
         main([str(tmp_path / "does-not-exist")])
     assert caught.value.code == 2
+
+
+@pytest.mark.parametrize("token", ["1_0e-9", "1e-0_9", "1e2_0"])
+def test_python_only_numeric_tokens_do_not_prove_electronic_convergence(tmp_path, token):
+    corrupt = OSZ.replace("-2.0E-07", token)
+    write_case(tmp_path, osz=corrupt)
+    report = diagnose(tmp_path)
+    assert report["electronic"]["status"] == "unknown"
+    assert "electronic_criteria_not_established" in report["issues"]
+
+
+@pytest.mark.parametrize("record", [
+    " X: 1 -10.0 1e-2 1e-3 10 0.1\n",
+    " X: missing iteration and values\n",
+    " UNSUPPORTED: 1 -10.0 1e-2 1e-3 10 0.1\n",
+])
+def test_unknown_electronic_algorithm_after_complete_cycle(tmp_path, record):
+    write_case(tmp_path, osz=OSZ + record)
+    report = diagnose(tmp_path)
+    assert report["electronic"]["pending_cycle"] is True
+    assert report["electronic"]["status"] == "unknown"
+    assert report["termination"]["status"] == "conflicting_evidence"
+
+
+@pytest.mark.parametrize("second", ["1e-4", "", "1_0e-6"])
+def test_same_line_conflicting_or_missing_ediff_is_not_trusted(tmp_path, second):
+    out = HEAD.replace("EDIFF = 1.0E-06", f"EDIFF = 1.0E-06; EDIFF = {second}")
+    write_case(tmp_path, out=out + FORCE + FOOT)
+    report = diagnose(tmp_path)
+    assert "EDIFF" in report["ionic"]["conflicting_settings"]
+    assert report["electronic"]["status"] == "unknown"
+    assert "conflicting_outcar_settings" in report["issues"]
+
+
+def test_malformed_force_token_is_not_accepted_as_number(tmp_path):
+    out = HEAD + FORCE.replace("0.030", "0.0_30") + FOOT
+    write_case(tmp_path, out=out)
+    report = diagnose(tmp_path)
+    assert report["forces"]["status"] == "incomplete_or_malformed"
+    assert report["forces"]["last_block"]["max_force_eV_per_A"] is None

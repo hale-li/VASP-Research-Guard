@@ -6,15 +6,16 @@ certificate that a VASP calculation is correct.
 ## Environment and automated tests
 
 - Windows 10 host, Python 3.11.2, isolated virtual environment.
-- `pytest`: 67 passed. All examples and fixtures are artificial; no real VASP
+- `pytest`: 77 passed. All examples and fixtures are artificial; no real VASP
   output, proprietary VASP files, unpublished research data, or credentials
   were used.
-- Statement coverage: 95% of the package in the measured in-process run.
+- Statement coverage: 96% of the package in the measured in-process run.
   The separate CLI subprocess tests are not reflected in that measurement.
 - Both the wheel and source archive were built. Each was installed into a
   separate, clean virtual environment. The wheel's installed console script
-  was run on the generated synthetic case and returned the expected electronic
-  status, termination marker, all-atom maximum force, and exit code.
+  produced the expected electronic status, termination marker, all-atom maximum
+  force, and exit code on a synthetic case. Both installed distributions
+  reported unknown and a nonzero issue exit for an unsupported-record case.
 - `twine check` passed for the distributions and `cffconvert --validate`
   accepted the citation metadata.
 - The wheel declares no runtime dependencies. The source archive includes the
@@ -26,9 +27,10 @@ certificate that a VASP calculation is correct.
 ## Scientific checks
 
 - Electronic screening checks both printed changes against EDIFF. Zero EDIFF,
-  equality at the printed threshold, malformed values, missing data, unknown
-  algorithms, incomplete cycles, and inconsistent settings stay unknown.
-  Reaching NELM is a separate observation.
+  equality at the printed threshold, malformed values, missing data, detected
+  unsupported algorithm records, incomplete cycles, and inconsistent settings
+  stay unknown. Reaching NELM is a separate observation. Regression cases
+  include malformed numeric tokens and repeated settings on the same line.
 - Force maxima use Euclidean Cartesian norms and require a closed, finite,
   correctly sized final table. An incomplete newer table does not fall back to
   an older one. The force maximum covers all atoms; constraints are not

@@ -7,7 +7,7 @@ import re
 
 from .oszicar import number
 
-SETTINGS = {name: re.compile(r"\b" + name + r"\s*=\s*([^\s;]+)", re.I)
+SETTINGS = {name: re.compile(r"\b" + name + r"\s*=\s*([^\s;]*)", re.I)
             for name in ("NIONS", "EDIFF", "EDIFFG", "NELM", "NSW", "IBRION")}
 DASHES = re.compile(r"^\s*-{5,}\s*$")
 FATAL = re.compile(r"fatal error|VERY BAD NEWS|segmentation fault|internal error in|error\s+EDDDAV", re.I)
@@ -39,8 +39,7 @@ class OutcarParser:
 
     def consume(self, line: str, line_no: int) -> None:
         for name, pattern in SETTINGS.items():
-            match = pattern.search(line)
-            if match:
+            for match in pattern.finditer(line):
                 try:
                     value = number(match.group(1))
                     if name in ("NIONS", "NELM", "NSW", "IBRION"):

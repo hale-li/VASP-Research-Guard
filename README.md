@@ -63,8 +63,9 @@ vasp-research-guard synthetic-case --fail-on-issues
 - VASP documents an electronic stopping criterion involving **both** the free
   energy change and band-structure energy change. The report labels printed
   values below `EDIFF` as `criteria_consistent`, not proof of internal
-  convergence: printed values are rounded, and unknown algorithms or malformed
-  values are not inferred. `EDIFF=0` cannot establish convergence. Hitting
+  convergence: printed values are rounded, and detected unsupported records
+  or malformed values are not inferred. Unrecognized formats may escape
+  detection. `EDIFF=0` cannot establish convergence. Hitting
   `NELM` is reported separately and is not treated as an automatic failure.
 - `normal_marker_observed` means that a recognized timing marker was observed
   in the scanned OUTCAR, not that the job is scientifically valid. Without a
