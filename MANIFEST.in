@@ -1,0 +1,3 @@
+include CHANGELOG.md CITATION.cff CONTRIBUTING.md HANDOFF.md RESEARCH.md VALIDATION.md
+recursive-include tests *.py
+recursive-include examples *.py

@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If this software supports your research, please cite it."
+type: software
+title: "VASP-Research-Guard"
+authors:
+  - name: "VASP-Research-Guard contributors"
+version: 0.1.0
+license: MIT
+abstract: "Conservative, read-only screening of selected VASP text output."
